@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoCash Control | Gestão para Motoboy</title>
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .tab-active-mobile { color: #10b981; }
+        .tab-active-desktop {
+            background: rgba(16, 185, 129, 0.14);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.2s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased pb-24 lg:pb-8">
+
+    <div class="flex min-h-screen">
+
+        <!-- Sidebar Desktop -->
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 border-r border-slate-800/80 z-30">
+            <div class="p-5 border-b border-slate-800/80 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/60 shrink-0">
+                    <i class="fa-solid fa-motorcycle text-white text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-base tracking-tight text-white">Moto<span class="text-emerald-400">Cash</span></h1>
+                    <p id="sidebarBikeName" class="text-[11px] text-slate-400 truncate">Honda CG 160 Start</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-3 space-y-1.5" aria-label="Navegação Principal">
+                <button type="button" data-nav="dashboard"
+                    class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition cursor-pointer">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>Resumo</span>
+                </button>
+                <button type="button" data-nav="shifts"
+                    class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition cursor-pointer">
+                    <i class="fa-solid fa-clock w-5 text-center"></i>
+                    <span>Turnos</span>
+                </button>
+                <button type="button" data-nav="fuel"
+                    class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition cursor-pointer">
+                    <i class="fa-solid fa-gas-pump w-5 text-center"></i>
+                    <span>Combustível</span>
+                </button>
+                <button type="button" data-nav="expenses"
+                    class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition cursor-pointer">
+                    <i class="fa-solid fa-wallet w-5 text-center"></i>
+                    <span>Gastos</span>
+                </button>
+                <button type="button" data-nav="data"
+                    class="nav-btn-desktop w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-semibold border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition cursor-pointer">
+                    <i class="fa-solid fa-database w-5 text-center"></i>
+                    <span>Dados</span>
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800/80">
+                <div class="bg-slate-950/70 rounded-xl p-3 border border-slate-800">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                        <span>Meta Diária</span>
+                        <span id="sidebarGoalLabel" class="font-bold text-emerald-400">R$ 200,00</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="sidebarGoalBar" class="h-full bg-emerald-500 rounded-full transition-all" style="width: 0%"></div>
+                    </div>
+                    <p id="sidebarGoalSub" class="text-[10px] text-slate-500 mt-1.5">Hoje: R$ 0,00 (0%)</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Conteúdo Principal -->
+        <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+
+            <!-- Header Mobile -->
+            <header class="lg:hidden sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 h-14 flex items-center justify-between">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-motorcycle text-white text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <span class="font-extrabold text-sm tracking-tight text-white block leading-tight">Moto<span class="text-emerald-400">Cash</span></span>
+                        <span id="mobileBikeName" class="block text-[10px] text-slate-400 truncate leading-none">Honda CG 160 Start</span>
+                    </div>
+                </div>
+                <button type="button" id="btnQuickNewShift"
+                    class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Turno</span>
+                </button>
+            </header>
+
+            <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6">
+
+                <!-- ABA 1: RESUMO (DASHBOARD) -->
+                <section id="tab-dashboard" class="tab-panel space-y-5 fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Resumo Financeiro</h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Ganhos hoje, semana e mês, consumo da moto e despesas reais.</p>
+                        </div>
+
+                        <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800 self-start sm:self-auto overflow-x-auto max-w-full">
+                            <button type="button" data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">Hoje</button>
+                            <button type="button" data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">Semana</button>
+                            <button type="button" data-period="month" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">Mês</button>
+                            <button type="button" data-period="all" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">Tudo</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Hoje</span>
+                            <span id="kpiRevToday" class="block text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">R$ 0,00</span>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Semana (7d)</span>
+                            <span id="kpiRevWeek" class="block text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">R$ 0,00</span>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Mês Atual</span>
+                            <span id="kpiRevMonth" class="block text-sm sm:text-lg font-extrabold text-emerald-400 mt-0.5 truncate">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Faturamento</span>
+                                <span class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                </span>
+                            </div>
+                            <div id="kpiRevenue" class="text-xl sm:text-2xl font-extrabold text-white">R$ 0,00</div>
+                            <p id="kpiHoursSub" class="text-[11px] text-slate-400 mt-1">0h 00m trabalhadas</p>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Média / Hora</span>
+                                <span class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-stopwatch"></i>
+                                </span>
+                            </div>
+                            <div id="kpiPerHour" class="text-xl sm:text-2xl font-extrabold text-amber-400">R$ 0,00</div>
+                            <p id="kpiPerHourSub" class="text-[11px] text-slate-400 mt-1">Baseado nos turnos</p>
+                        </div>
+
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Despesas</span>
+                                <span class="w-7 h-7 rounded-lg bg-orange-500/15 text-orange-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-arrow-trend-down"></i>
+                                </span>
+                            </div>
+                            <div id="kpiExpenses" class="text-xl sm:text-2xl font-extrabold text-orange-400">R$ 0,00</div>
+                            <p class="text-[11px] text-slate-400 mt-1">Comb. + Moto + Contas + Alim.</p>
+                        </div>
+
+                        <div class="bg-gradient-to-br from-emerald-950/60 to-slate-900 border border-emerald-500/30 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Lucro Líquido</span>
+                                <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid fa-sack-dollar"></i>
+                                </span>
+                            </div>
+                            <div id="kpiNetProfit" class="text-xl sm:text-2xl font-extrabold text-emerald-400">R$ 0,00</div>
+                            <p id="kpiMarginSub" class="text-[11px] text-emerald-200/70 mt-1">Margem: 0%</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/25 text-orange-400 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-gas-pump"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-white">Consumo Real da Moto</h3>
+                                <p id="kpiBikeSubtitle" class="text-xs text-slate-400">Média calculada entre abastecimentos</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 sm:flex sm:items-center gap-4 sm:gap-6">
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Média Atual</span>
+                                <span id="kpiAvgKmL" class="text-xl font-extrabold text-white">-- km/L</span>
+                            </div>
+                            <div>
+                                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Custo Combustível</span>
+                                <span id="kpiCostPerKm" class="text-xl font-extrabold text-orange-400">-- /km</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="text-sm font-bold text-white">Últimos 7 Dias: Faturamento vs. Gastos</h3>
+                                <span class="text-[11px] text-slate-500">Em R$</span>
+                            </div>
+                            <div class="relative w-full h-56 sm:h-64">
+                                <canvas id="weeklyBarChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-white mb-1">Distribuição de Gastos</h3>
+                                <p class="text-[11px] text-slate-400 mb-4">Proporção no período selecionado</p>
+
+                                <div class="w-full h-4 bg-slate-800 rounded-full overflow-hidden flex mb-5">
+                                    <div id="barFuel" class="bg-orange-500 h-full transition-all" style="width: 0%"></div>
+                                    <div id="barMoto" class="bg-amber-400 h-full transition-all" style="width: 0%"></div>
+                                    <div id="barBills" class="bg-rose-500 h-full transition-all" style="width: 0%"></div>
+                                    <div id="barFood" class="bg-sky-400 h-full transition-all" style="width: 0%"></div>
+                                    <div id="barOther" class="bg-violet-400 h-full transition-all" style="width: 0%"></div>
+                                </div>
+
+                                <div id="distLegend" class="space-y-2.5 text-xs"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ABA 2: TURNOS -->
+                <section id="tab-shifts" class="tab-panel hidden space-y-5 fade-in">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Corridas &amp; Turnos</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Informe início, fim e faturamento bruto para acompanhar seu R$/hora.</p>
+                    </div>
+
+                    <div id="shiftFormCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 id="shiftFormTitle" class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle"></i> Novo Turno / Dia
+                            </h3>
+                            <span id="shiftLivePreview" class="text-xs font-bold text-slate-200 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+                                Duração: 6h 00m • R$ 0,00/h
+                            </span>
+                        </div>
+
+                        <div id="shiftErrorBanner" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-semibold text-rose-200 flex items-center gap-2" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i>
+                            <span id="shiftErrorText"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label for="shiftDate" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Data</label>
+                                <input type="date" id="shiftDate"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="shiftStartTime" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Horário de Início</label>
+                                <input type="time" id="shiftStartTime"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="shiftEndTime" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Horário de Fim</label>
+                                <input type="time" id="shiftEndTime"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="shiftRevenue" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Faturamento Bruto (R$)</label>
+                                <input type="text" inputmode="decimal" id="shiftRevenue" placeholder="Ex: 220,50"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="shiftNote" placeholder="Observação / App opcional (ex: Lalamove, iFood, chuva...)"
+                                class="flex-1 px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            <button type="button" id="shiftCancelEditBtn"
+                                class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold rounded-xl transition cursor-pointer shrink-0">
+                                Cancelar
+                            </button>
+                            <button type="button" id="shiftSaveBtn"
+                                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl transition cursor-pointer shrink-0">
+                                <i class="fa-solid fa-check mr-1"></i> Salvar Turno
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Histórico de Turnos</h3>
+                            <span id="shiftsCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0 registros</span>
+                        </div>
+                        <div id="shiftsList" class="divide-y divide-slate-800/80 max-h-[520px] overflow-y-auto"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 3: COMBUSTÍVEL -->
+                <section id="tab-fuel" class="tab-panel hidden space-y-5 fade-in">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Combustível &amp; Consumo</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Registre seus abastecimentos para calcular automaticamente o km/L real.</p>
+                    </div>
+
+                    <div id="fuelFormCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <div class="flex items-center justify-between flex-wrap gap-2">
+                            <h3 id="fuelFormTitle" class="text-sm font-bold text-orange-400 flex items-center gap-2">
+                                <i class="fa-solid fa-gas-pump"></i> Novo Abastecimento
+                            </h3>
+                            <span id="fuelLivePreview" class="text-xs font-bold text-slate-200 bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">
+                                Preço/L: R$ 0,00
+                            </span>
+                        </div>
+
+                        <div id="fuelErrorBanner" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-semibold text-rose-200 flex items-center gap-2" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i>
+                            <span id="fuelErrorText"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label for="fuelDate" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Data</label>
+                                <input type="date" id="fuelDate"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-orange-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="fuelOdometer" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Odômetro / KM Atual</label>
+                                <input type="text" inputmode="decimal" id="fuelOdometer" placeholder="Ex: 24580"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-orange-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="fuelLiters" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Litros (L)</label>
+                                <input type="text" inputmode="decimal" id="fuelLiters" placeholder="Ex: 3,65"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-orange-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="fuelTotal" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Valor Total (R$)</label>
+                                <input type="text" inputmode="decimal" id="fuelTotal" placeholder="Ex: 20,00"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-orange-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="fuelStation" placeholder="Posto opcional (ex: Shell Marginal, Ipiranga...)"
+                                class="flex-1 px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-orange-500 outline-none">
+                            <button type="button" id="fuelCancelEditBtn"
+                                class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold rounded-xl transition cursor-pointer shrink-0">
+                                Cancelar
+                            </button>
+                            <button type="button" id="fuelSaveBtn"
+                                class="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-white text-sm font-bold rounded-xl transition cursor-pointer shrink-0">
+                                <i class="fa-solid fa-check mr-1"></i> Salvar Abastecimento
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Histórico de Abastecimentos</h3>
+                            <span id="fuelCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0 registros</span>
+                        </div>
+                        <div id="fuelList" class="divide-y divide-slate-800/80 max-h-[520px] overflow-y-auto"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 4: GASTOS -->
+                <section id="tab-expenses" class="tab-panel hidden space-y-5 fade-in">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Gastos &amp; Contas</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Organize despesas da moto, contas a pagar, alimentação e outros.</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                        <div class="bg-slate-900 border border-amber-500/25 rounded-2xl p-3">
+                            <span class="text-[10px] font-bold uppercase text-amber-400 block">Manut. Moto</span>
+                            <span id="totExpMoto" class="text-base sm:text-lg font-extrabold text-white mt-0.5 block">R$ 0,00</span>
+                        </div>
+                        <div class="bg-slate-900 border border-rose-500/25 rounded-2xl p-3">
+                            <span class="text-[10px] font-bold uppercase text-rose-400 block">Contas a Pagar</span>
+                            <span id="totExpBills" class="text-base sm:text-lg font-extrabold text-white mt-0.5 block">R$ 0,00</span>
+                        </div>
+                        <div class="bg-slate-900 border border-sky-500/25 rounded-2xl p-3">
+                            <span class="text-[10px] font-bold uppercase text-sky-400 block">Alimentação</span>
+                            <span id="totExpFood" class="text-base sm:text-lg font-extrabold text-white mt-0.5 block">R$ 0,00</span>
+                        </div>
+                        <div class="bg-slate-900 border border-violet-500/25 rounded-2xl p-3">
+                            <span class="text-[10px] font-bold uppercase text-violet-400 block">Outros</span>
+                            <span id="totExpOther" class="text-base sm:text-lg font-extrabold text-white mt-0.5 block">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <div id="expenseFormCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <h3 id="expenseFormTitle" class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-plus-circle"></i> Novo Gasto
+                        </h3>
+
+                        <div id="expenseErrorBanner" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-semibold text-rose-200 flex items-center gap-2" role="alert">
+                            <i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i>
+                            <span id="expenseErrorText"></span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label for="expDate" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Data</label>
+                                <input type="date" id="expDate"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="expCategory" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Categoria</label>
+                                <select id="expCategory"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                                    <option value="moto">Manutenção da Moto</option>
+                                    <option value="contas">Contas a Pagar</option>
+                                    <option value="alimentacao">Alimentação</option>
+                                    <option value="outros">Outros</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="expDesc" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Descrição</label>
+                                <input type="text" id="expDesc" placeholder="Ex: Troca de óleo, almoço..."
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="expAmount" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Valor (R$)</label>
+                                <input type="text" inputmode="decimal" id="expAmount" placeholder="Ex: 45,00"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-3">
+                            <button type="button" id="expCancelEditBtn"
+                                class="hidden px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-bold rounded-xl transition cursor-pointer shrink-0">
+                                Cancelar
+                            </button>
+                            <button type="button" id="expSaveBtn"
+                                class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl transition cursor-pointer shrink-0">
+                                <i class="fa-solid fa-check mr-1"></i> Salvar Gasto
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                        <button type="button" data-expfilter="all" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Todos</button>
+                        <button type="button" data-expfilter="moto" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Manut. Moto</button>
+                        <button type="button" data-expfilter="contas" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Contas a Pagar</button>
+                        <button type="button" data-expfilter="alimentacao" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Alimentação</button>
+                        <button type="button" data-expfilter="outros" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Outros</button>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white">Histórico de Gastos</h3>
+                            <span id="expensesCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">0 registros</span>
+                        </div>
+                        <div id="expensesList" class="divide-y divide-slate-800/80 max-h-[520px] overflow-y-auto"></div>
+                    </div>
+                </section>
+
+                <!-- ABA 5: DADOS & AJUSTES -->
+                <section id="tab-data" class="tab-panel hidden space-y-5 fade-in">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Dados &amp; Backup</h2>
+                        <p class="text-xs sm:text-sm text-slate-400">Configure sua moto, exporte/importe backup JSON ou restaure exemplos.</p>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                        <h3 class="text-sm font-bold text-white">Perfil da Moto &amp; Meta</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="settingBikeName" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Modelo da Moto</label>
+                                <input type="text" id="settingBikeName" placeholder="Ex: Honda CG 160 Start"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label for="settingDailyGoal" class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Meta Diária (R$)</label>
+                                <input type="text" inputmode="decimal" id="settingDailyGoal" placeholder="200,00"
+                                    class="w-full px-3 py-2.5 text-sm bg-slate-800 border border-slate-700 rounded-xl text-white focus:border-emerald-500 outline-none">
+                            </div>
+                        </div>
+                        <button type="button" id="btnSaveSettings"
+                            class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold rounded-xl transition cursor-pointer">
+                            Salvar Configurações
+                        </button>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+                        <h3 class="text-sm font-bold text-white">Backup &amp; Limpeza</h3>
+                        <p class="text-xs text-slate-400">Os dados são salvos automaticamente no aparelho (com fallback em memória se o navegador bloquear o armazenamento).</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <button type="button" id="btnExportBackup"
+                                class="py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-download text-emerald-400"></i> Exportar Backup (JSON)
+                            </button>
+                            <label class="py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-upload text-orange-400"></i> Importar Backup
+                                <input type="file" id="inputImportBackup" accept=".json,application/json" class="hidden">
+                            </label>
+                            <button type="button" id="btnLoadSample"
+                                class="py-3 px-4 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-400 text-sm font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-flask"></i> Carregar Dados de Exemplo
+                            </button>
+                            <button type="button" id="btnOpenClearConfirm"
+                                class="py-3 px-4 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 text-sm font-bold rounded-xl flex items-center justify-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-trash-can"></i> Limpar Tudo
+                            </button>
+                        </div>
+
+                        <div id="clearConfirmBox" class="hidden mt-3 p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-semibold text-rose-200">Tem certeza que deseja apagar todos os turnos, abastecimentos e gastos?</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="btnCancelClear"
+                                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">Cancelar</button>
+                                <button type="button" id="btnConfirmClear"
+                                    class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">Confirmar Limpeza</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Navegação Inferior Mobile -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 z-40 px-2">
+        <div class="grid grid-cols-5 h-16">
+            <button type="button" data-nav="dashboard"
+                class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-400 text-[10px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-chart-pie text-base"></i>
+                <span>Resumo</span>
+            </button>
+            <button type="button" data-nav="shifts"
+                class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-400 text-[10px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-clock text-base"></i>
+                <span>Turnos</span>
+            </button>
+            <button type="button" data-nav="fuel"
+                class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-400 text-[10px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-gas-pump text-base"></i>
+                <span>Tanque</span>
+            </button>
+            <button type="button" data-nav="expenses"
+                class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-400 text-[10px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-wallet text-base"></i>
+                <span>Gastos</span>
+            </button>
+            <button type="button" data-nav="data"
+                class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-slate-400 text-[10px] font-semibold cursor-pointer">
+                <i class="fa-solid fa-database text-base"></i>
+                <span>Dados</span>
+            </button>
+        </div>
+    </nav>
+
+    <div id="toastHost" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEY = 'motocash_control_v2';
+            let memoryStore = null;
+            let activeTab = 'dashboard';
+            let activePeriod = 'month';
+            let activeExpenseFilter = 'all';
+            let weeklyChartInstance = null;
+
+            let editingShiftId = null;
+            let editingFuelId = null;
+            let editingExpenseId = null;
+
+            let appState = {
+                settings: {
+                    bikeName: 'Honda CG 160 Start',
+                    dailyGoal: 200
+                },
+                shifts: [],
+                fuels: [],
+                expenses: []
+            };
+
+            const getEl = (id) => document.getElementById(id) || null;
+
+            const fmtBRL = (val) => `R$ ${Number(val || 0).toLocaleString('pt-BR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+
+            const fmtNum = (val, dec = 1) => Number(val || 0).toLocaleString('pt-BR', {
+                minimumFractionDigits: dec,
+                maximumFractionDigits: dec
+            });
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function parseDecimalInput(raw) {
+                if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+                let cleaned = String(raw || '')
+                    .replace(/R\$/gi, '')
+                    .replace(/\s+/g, '')
+                    .trim();
+                if (!cleaned) return NaN;
+
+                if (cleaned.includes(',') && cleaned.includes('.')) {
+                    if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+                        cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+                    } else {
+                        cleaned = cleaned.replace(/,/g, '');
+                    }
+                } else if (cleaned.includes(',')) {
+                    cleaned = cleaned.replace(',', '.');
+                }
+                const num = Number(cleaned);
+                return Number.isFinite(num) ? num : NaN;
+            }
+
+            function todayISO() {
+                const d = new Date();
+                const tz = d.getTimezoneOffset() * 60000;
+                return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+            }
+
+            function daysAgoISO(n) {
+                const d = new Date();
+                d.setDate(d.getDate() - n);
+                const tz = d.getTimezoneOffset() * 60000;
+                return new Date(d.getTime() - tz).toISOString().slice(0, 10);
+            }
+
+            function formatDateBR(iso) {
+                if (!iso || !String(iso).includes('-')) return '';
+                const [y, m, d] = String(iso).split('-');
+                return `${d}/${m}/${y}`;
+            }
+
+            function calcDurationFromTimes(startStr, endStr) {
+                if (!startStr || !endStr) {
+                    return { valid: false, minutes: 0, hours: 0, formatted: '0h 00m', overnight: false };
+                }
+                const sParts = String(startStr).trim().split(':');
+                const eParts = String(endStr).trim().split(':');
+                if (sParts.length < 2 || eParts.length < 2) {
+                    return { valid: false, minutes: 0, hours: 0, formatted: '0h 00m', overnight: false };
+                }
+                const sh = Number(sParts[0]);
+                const sm = Number(sParts[1]);
+                const eh = Number(eParts[0]);
+                const em = Number(eParts[1]);
+                if (
+                    !Number.isInteger(sh) || !Number.isInteger(sm) ||
+                    !Number.isInteger(eh) || !Number.isInteger(em) ||
+                    sh < 0 || sh > 23 || eh < 0 || eh > 23 ||
+                    sm < 0 || sm > 59 || em < 0 || em > 59
+                ) {
+                    return { valid: false, minutes: 0, hours: 0, formatted: '0h 00m', overnight: false };
+                }
+                let startMin = sh * 60 + sm;
+                let endMin = eh * 60 + em;
+                let overnight = false;
+                if (endMin < startMin) {
+                    endMin += 24 * 60;
+                    overnight = true;
+                }
+                const totalMin = Math.max(0, endMin - startMin);
+                const h = Math.floor(totalMin / 60);
+                const m = totalMin % 60;
+                return {
+                    valid: true,
+                    minutes: totalMin,
+                    hours: totalMin / 60,
+                    formatted: `${h}h ${String(m).padStart(2, '0')}m`,
+                    overnight
+                };
+            }
+
+            function formatHoursHM(decHours) {
+                const totalMin = Math.max(0, Math.round(Number(decHours || 0) * 60));
+                const h = Math.floor(totalMin / 60);
+                const m = totalMin % 60;
+                return `${h}h ${String(m).padStart(2, '0')}m`;
+            }
+
+            function showToast(msg, type = 'success') {
+                const host = getEl('toastHost');
+                if (!host) return;
+                const el = document.createElement('div');
+                const clsMap = {
+                    success: 'bg-slate-900 text-slate-100 border-emerald-500/60',
+                    error: 'bg-slate-900 text-rose-100 border-rose-500/60',
+                    info: 'bg-slate-900 text-slate-100 border-sky-500/60'
+                };
+                const iconMap = {
+                    success: 'fa-circle-check text-emerald-400',
+                    error: 'fa-circle-exclamation text-rose-400',
+                    info: 'fa-circle-info text-sky-400'
+                };
+                el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-bold fade-in ${clsMap[type] || clsMap.success}`;
+                el.innerHTML = `<i class="fa-solid ${iconMap[type] || iconMap.success} text-sm"></i><span>${escapeHtml(msg)}</span>`;
+                host.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = '0';
+                    el.style.transition = 'opacity 0.25s ease';
+                    setTimeout(() => el.remove(), 260);
+                }, 2800);
+            }
+
+            function showBanner(bannerId, textId, msg) {
+                const b = getEl(bannerId);
+                const t = getEl(textId);
+                if (t) t.textContent = msg;
+                if (b) b.classList.remove('hidden');
+            }
+
+            function hideBanner(bannerId, textId) {
+                const b = getEl(bannerId);
+                const t = getEl(textId);
+                if (t) t.textContent = '';
+                if (b) b.classList.add('hidden');
+            }
+
+            function saveState() {
+                const serialized = JSON.stringify(appState);
+                memoryStore = serialized;
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(STORAGE_KEY, serialized);
+                    }
+                } catch (err) {
+                    console.warn('localStorage indisponível; usando fallback em memória.', err);
+                }
+            }
+
+            function loadState() {
+                let raw = null;
+                try {
+                    if (window.localStorage) {
+                        raw = window.localStorage.getItem(STORAGE_KEY);
+                    }
+                } catch (err) {
+                    console.warn('Erro ao ler localStorage; usando memória.', err);
+                    raw = memoryStore;
+                }
+                if (!raw && memoryStore) raw = memoryStore;
+
+                if (!raw) {
+                    loadSampleData(false);
+                    return;
+                }
+
+                try {
+                    const parsed = JSON.parse(raw);
+                    appState = {
+                        settings: {
+                            bikeName: 'Honda CG 160 Start',
+                            dailyGoal: 200,
+                            ...(parsed.settings || {})
+                        },
+                        shifts: Array.isArray(parsed.shifts) ? parsed.shifts : [],
+                        fuels: Array.isArray(parsed.fuels) ? parsed.fuels : [],
+                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                    };
+                    memoryStore = JSON.stringify(appState);
+                } catch (_) {
+                    loadSampleData(false);
+                }
+            }
+
+            function loadSampleData(notify = true) {
+                appState = {
+                    settings: { bikeName: 'Honda CG 160 Start', dailyGoal: 200 },
+                    shifts: [
+                        { id: 's1', date: daysAgoISO(0), startTime: '09:30', endTime: '16:00', revenue: 185.00, hours: 6.5, note: 'Lalamove • Centro/ZN' },
+                        { id: 's2', date: daysAgoISO(1), startTime: '10:00', endTime: '16:30', revenue: 215.50, hours: 6.5, note: 'Horário de pico' },
+                        { id: 's3', date: daysAgoISO(2), startTime: '08:30', endTime: '14:00', revenue: 160.00, hours: 5.5, note: 'Entregas locais' },
+                        { id: 's4', date: daysAgoISO(4), startTime: '11:00', endTime: '18:00', revenue: 240.00, hours: 7.0, note: 'Dia com chuva' },
+                        { id: 's5', date: daysAgoISO(5), startTime: '22:00', endTime: '02:00', revenue: 145.00, hours: 4.0, note: 'Madrugada • Zona Sul' }
+                    ],
+                    fuels: [
+                        { id: 'f1', date: daysAgoISO(6), odometer: 24100, liters: 4.93, total: 27.00, station: 'Shell Marginal' },
+                        { id: 'f2', date: daysAgoISO(3), odometer: 24295, liters: 4.93, total: 27.00, station: 'Ipiranga ZN' },
+                        { id: 'f3', date: daysAgoISO(0), odometer: 24445, liters: 3.65, total: 20.00, station: 'Shell Marginal' }
+                    ],
+                    expenses: [
+                        { id: 'e1', date: daysAgoISO(0), category: 'alimentacao', desc: 'Almoço na rua', amount: 24.00 },
+                        { id: 'e2', date: daysAgoISO(1), category: 'alimentacao', desc: 'Café + pão na chapa', amount: 11.00 },
+                        { id: 'e3', date: daysAgoISO(3), category: 'moto', desc: 'Troca de óleo 10W30', amount: 42.00 },
+                        { id: 'e4', date: daysAgoISO(2), category: 'contas', desc: 'Plano de celular / 4G', amount: 49.90 },
+                        { id: 'e5', date: daysAgoISO(0), category: 'outros', desc: 'Capa de chuva / suporte', amount: 35.00 }
+                    ]
+                };
+                saveState();
+                renderAll();
+                if (notify) showToast('Dados de exemplo carregados!', 'info');
+            }
+
+            function switchTab(tab) {
+                activeTab = tab;
+                document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+                const target = getEl(`tab-${tab}`);
+                if (target) target.classList.remove('hidden');
+
+                document.querySelectorAll('.nav-btn-desktop').forEach((btn) => {
+                    btn.classList.toggle('tab-active-desktop', btn.dataset.nav === tab);
+                });
+                document.querySelectorAll('.nav-btn-mobile').forEach((btn) => {
+                    btn.classList.toggle('tab-active-mobile', btn.dataset.nav === tab);
+                });
+
+                if (tab === 'dashboard') {
+                    safeRun('dashboard', renderDashboard);
+                }
+            }
+
+            function setPeriod(period) {
+                activePeriod = period;
+                document.querySelectorAll('.period-btn').forEach((btn) => {
+                    const isAct = btn.dataset.period === period;
+                    btn.className = isAct
+                        ? 'period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer bg-emerald-600 text-white'
+                        : 'period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer text-slate-400 hover:text-slate-200';
+                });
+                safeRun('dashboard', renderDashboard);
+            }
+
+            function setExpenseFilter(f) {
+                activeExpenseFilter = f;
+                document.querySelectorAll('.exp-filter-btn').forEach((btn) => {
+                    const isAct = btn.dataset.expfilter === f;
+                    btn.className = isAct
+                        ? 'exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap bg-slate-100 text-slate-900'
+                        : 'exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap bg-slate-900 text-slate-400 border border-slate-800';
+                });
+                safeRun('expenses', renderExpensesList);
+            }
+
+            function isDateInPeriod(isoDate, period) {
+                if (period === 'all') return true;
+                const today = todayISO();
+                if (!isoDate) return false;
+                if (period === 'today') return isoDate === today;
+                const d = new Date(`${isoDate}T12:00:00`);
+                const now = new Date(`${today}T12:00:00`);
+                if (period === 'week') {
+                    const diffDays = (now - d) / (1000 * 60 * 60 * 24);
+                    return diffDays >= 0 && diffDays < 7;
+                }
+                if (period === 'month') {
+                    return isoDate.slice(0, 7) === today.slice(0, 7);
+                }
+                return true;
+            }
+
+            function computeFuelStats() {
+                const sorted = [...appState.fuels].sort((a, b) => Number(a.odometer) - Number(b.odometer));
+                let totalDist = 0;
+                let totalLiters = 0;
+                let totalCost = 0;
+                const perId = {};
+
+                for (let i = 1; i < sorted.length; i++) {
+                    const prev = sorted[i - 1];
+                    const cur = sorted[i];
+                    const dist = Number(cur.odometer) - Number(prev.odometer);
+                    const liters = Number(cur.liters);
+                    if (dist > 0 && liters > 0) {
+                        perId[cur.id] = {
+                            dist,
+                            kmL: dist / liters,
+                            costPerKm: Number(cur.total) / dist
+                        };
+                        totalDist += dist;
+                        totalLiters += liters;
+                        totalCost += Number(cur.total);
+                    }
+                }
+
+                return {
+                    avgKmL: totalLiters > 0 ? totalDist / totalLiters : 0,
+                    costPerKm: totalDist > 0 ? totalCost / totalDist : 0,
+                    perId
+                };
+            }
+
+            function renderDashboard() {
+                const revToday = appState.shifts.filter((s) => isDateInPeriod(s.date, 'today')).reduce((a, s) => a + Number(s.revenue || 0), 0);
+                const revWeek = appState.shifts.filter((s) => isDateInPeriod(s.date, 'week')).reduce((a, s) => a + Number(s.revenue || 0), 0);
+                const revMonth = appState.shifts.filter((s) => isDateInPeriod(s.date, 'month')).reduce((a, s) => a + Number(s.revenue || 0), 0);
+
+                if (getEl('kpiRevToday')) getEl('kpiRevToday').textContent = fmtBRL(revToday);
+                if (getEl('kpiRevWeek')) getEl('kpiRevWeek').textContent = fmtBRL(revWeek);
+                if (getEl('kpiRevMonth')) getEl('kpiRevMonth').textContent = fmtBRL(revMonth);
+
+                const shifts = appState.shifts.filter((s) => isDateInPeriod(s.date, activePeriod));
+                const fuels = appState.fuels.filter((f) => isDateInPeriod(f.date, activePeriod));
+                const expenses = appState.expenses.filter((e) => isDateInPeriod(e.date, activePeriod));
+
+                const revenue = shifts.reduce((a, s) => a + Number(s.revenue || 0), 0);
+                const hours = shifts.reduce((a, s) => a + Number(s.hours || 0), 0);
+
+                const fuelSpent = fuels.reduce((a, f) => a + Number(f.total || 0), 0);
+                const motoSpent = expenses.filter((e) => e.category === 'moto').reduce((a, e) => a + Number(e.amount || 0), 0);
+                const billsSpent = expenses.filter((e) => e.category === 'contas').reduce((a, e) => a + Number(e.amount || 0), 0);
+                const foodSpent = expenses.filter((e) => e.category === 'alimentacao').reduce((a, e) => a + Number(e.amount || 0), 0);
+                const otherSpent = expenses.filter((e) => e.category === 'outros').reduce((a, e) => a + Number(e.amount || 0), 0);
+
+                const totalExpenses = fuelSpent + motoSpent + billsSpent + foodSpent + otherSpent;
+                const netProfit = revenue - totalExpenses;
+                const perHour = hours > 0 ? revenue / hours : 0;
+                const margin = revenue > 0 ? Math.round((netProfit / revenue) * 100) : 0;
+
+                if (getEl('kpiRevenue')) getEl('kpiRevenue').textContent = fmtBRL(revenue);
+                if (getEl('kpiHoursSub')) getEl('kpiHoursSub').textContent = `${formatHoursHM(hours)} trabalhadas`;
+                if (getEl('kpiPerHour')) getEl('kpiPerHour').textContent = fmtBRL(perHour);
+                if (getEl('kpiExpenses')) getEl('kpiExpenses').textContent = fmtBRL(totalExpenses);
+
+                const profitEl = getEl('kpiNetProfit');
+                if (profitEl) {
+                    profitEl.textContent = fmtBRL(netProfit);
+                    profitEl.className = netProfit >= 0
+                        ? 'text-xl sm:text-2xl font-extrabold text-emerald-400'
+                        : 'text-xl sm:text-2xl font-extrabold text-rose-400';
+                }
+                if (getEl('kpiMarginSub')) getEl('kpiMarginSub').textContent = `Margem: ${margin}%`;
+
+                const fStats = computeFuelStats();
+                if (getEl('kpiAvgKmL')) getEl('kpiAvgKmL').textContent = fStats.avgKmL > 0 ? `${fmtNum(fStats.avgKmL, 1)} km/L` : '-- km/L';
+                if (getEl('kpiCostPerKm')) getEl('kpiCostPerKm').textContent = fStats.costPerKm > 0 ? `${fmtBRL(fStats.costPerKm)} /km` : '-- /km';
+                if (getEl('kpiBikeSubtitle')) getEl('kpiBikeSubtitle').textContent = appState.settings.bikeName || 'Minha Moto';
+
+                const goal = Math.max(1, Number(appState.settings.dailyGoal) || 200);
+                const goalPct = Math.min(100, Math.round((revToday / goal) * 100));
+                if (getEl('sidebarGoalLabel')) getEl('sidebarGoalLabel').textContent = fmtBRL(goal);
+                if (getEl('sidebarGoalBar')) getEl('sidebarGoalBar').style.width = `${goalPct}%`;
+                if (getEl('sidebarGoalSub')) getEl('sidebarGoalSub').textContent = `Hoje: ${fmtBRL(revToday)} (${goalPct}%)`;
+
+                const pct = (v) => totalExpenses > 0 ? (v / totalExpenses) * 100 : 0;
+                if (getEl('barFuel')) getEl('barFuel').style.width = `${pct(fuelSpent)}%`;
+                if (getEl('barMoto')) getEl('barMoto').style.width = `${pct(motoSpent)}%`;
+                if (getEl('barBills')) getEl('barBills').style.width = `${pct(billsSpent)}%`;
+                if (getEl('barFood')) getEl('barFood').style.width = `${pct(foodSpent)}%`;
+                if (getEl('barOther')) getEl('barOther').style.width = `${pct(otherSpent)}%`;
+
+                const legendHost = getEl('distLegend');
+                if (legendHost) {
+                    const items = [
+                        { label: 'Combustível', val: fuelSpent, color: 'bg-orange-500' },
+                        { label: 'Manutenção da Moto', val: motoSpent, color: 'bg-amber-400' },
+                        { label: 'Contas a Pagar', val: billsSpent, color: 'bg-rose-500' },
+                        { label: 'Alimentação', val: foodSpent, color: 'bg-sky-400' },
+                        { label: 'Outros', val: otherSpent, color: 'bg-violet-400' }
+                    ];
+                    legendHost.innerHTML = items.map((it) => `
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full ${it.color}"></span>
+                                <span class="text-slate-300 font-medium">${it.label}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold text-white">${fmtBRL(it.val)}</span>
+                                <span class="text-slate-500 ml-1">(${Math.round(pct(it.val))}%)</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+
+                renderWeeklyChart();
+            }
+
+            function renderWeeklyChart() {
+                try {
+                    const canvas = getEl('weeklyBarChart');
+                    if (!canvas || typeof Chart === 'undefined') return;
+
+                    const labels = [];
+                    const revData = [];
+                    const expData = [];
+
+                    for (let i = 6; i >= 0; i--) {
+                        const iso = daysAgoISO(i);
+                        const [, m, d] = iso.split('-');
+                        labels.push(`${d}/${m}`);
+
+                        const r = appState.shifts.filter((s) => s.date === iso).reduce((a, b) => a + Number(b.revenue || 0), 0);
+                        const f = appState.fuels.filter((x) => x.date === iso).reduce((a, b) => a + Number(b.total || 0), 0);
+                        const e = appState.expenses.filter((x) => x.date === iso).reduce((a, b) => a + Number(b.amount || 0), 0);
+                        revData.push(Number(r.toFixed(2)));
+                        expData.push(Number((f + e).toFixed(2)));
+                    }
+
+                    if (weeklyChartInstance) weeklyChartInstance.destroy();
+                    weeklyChartInstance = new Chart(canvas, {
+                        type: 'bar',
+                        data: {
+                            labels,
+                            datasets: [
+                                { label: 'Faturamento', data: revData, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 22 },
+                                { label: 'Gastos', data: expData, backgroundColor: '#f97316', borderRadius: 6, maxBarThickness: 22 }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { labels: { color: '#94a3b8', font: { size: 11, family: 'Inter' } } }
+                            },
+                            scales: {
+                                x: { ticks: { color: '#64748b', font: { size: 11 } }, grid: { display: false } },
+                                y: { ticks: { color: '#64748b', font: { size: 11 } }, grid: { color: 'rgba(51,65,85,0.4)' } }
+                            }
+                        }
+                    });
+                } catch (err) {
+                    console.warn('Erro ao renderizar gráfico:', err);
+                }
+            }
+
+            function updateShiftPreview() {
+                const start = getEl('shiftStartTime')?.value || '';
+                const end = getEl('shiftEndTime')?.value || '';
+                const rawRev = getEl('shiftRevenue')?.value || '';
+                const parsedRev = parseDecimalInput(rawRev);
+                const rev = Number.isFinite(parsedRev) && parsedRev >= 0 ? parsedRev : 0;
+
+                const dur = calcDurationFromTimes(start, end);
+                const perHour = dur.hours > 0 ? rev / dur.hours : 0;
+                const tag = dur.overnight ? ' (+1d)' : '';
+                const badge = getEl('shiftLivePreview');
+                if (badge) {
+                    badge.textContent = `Duração: ${dur.formatted}${tag} • ${fmtBRL(perHour)}/h`;
+                }
+            }
+
+            function resetShiftForm(keepDate = null) {
+                editingShiftId = null;
+                hideBanner('shiftErrorBanner', 'shiftErrorText');
+                if (getEl('shiftDate')) getEl('shiftDate').value = keepDate || todayISO();
+                if (getEl('shiftStartTime')) getEl('shiftStartTime').value = '09:00';
+                if (getEl('shiftEndTime')) getEl('shiftEndTime').value = '15:00';
+                if (getEl('shiftRevenue')) getEl('shiftRevenue').value = '';
+                if (getEl('shiftNote')) getEl('shiftNote').value = '';
+                if (getEl('shiftFormTitle')) getEl('shiftFormTitle').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Novo Turno / Dia';
+                if (getEl('shiftSaveBtn')) getEl('shiftSaveBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Salvar Turno';
+                if (getEl('shiftCancelEditBtn')) getEl('shiftCancelEditBtn').classList.add('hidden');
+                updateShiftPreview();
+            }
+
+            function saveShift() {
+                try {
+                    hideBanner('shiftErrorBanner', 'shiftErrorText');
+
+                    const date = getEl('shiftDate')?.value?.trim() || todayISO();
+                    const startTime = getEl('shiftStartTime')?.value?.trim() || '';
+                    const endTime = getEl('shiftEndTime')?.value?.trim() || '';
+                    const rawRev = getEl('shiftRevenue')?.value || '';
+                    const note = getEl('shiftNote')?.value?.trim() || '';
+
+                    const dur = calcDurationFromTimes(startTime, endTime);
+                    if (!dur.valid || dur.minutes <= 0) {
+                        showBanner('shiftErrorBanner', 'shiftErrorText', 'Informe horários válidos de início e fim (a duração deve ser maior que 0 minuto).');
+                        getEl('shiftEndTime')?.focus();
+                        return;
+                    }
+
+                    const revenue = parseDecimalInput(rawRev);
+                    if (!Number.isFinite(revenue) || revenue <= 0) {
+                        showBanner('shiftErrorBanner', 'shiftErrorText', 'Informe um faturamento válido maior que R$ 0,00 (ex: 185,50 ou 185.50).');
+                        getEl('shiftRevenue')?.focus();
+                        return;
+                    }
+
+                    const hours = Number(dur.hours.toFixed(4));
+                    if (editingShiftId) {
+                        const idx = appState.shifts.findIndex((s) => s.id === editingShiftId);
+                        if (idx !== -1) {
+                            appState.shifts[idx] = { ...appState.shifts[idx], date, startTime, endTime, revenue, hours, note };
+                        }
+                        resetShiftForm(date);
+                        saveState();
+                        renderAll();
+                        showToast('Turno atualizado com sucesso!', 'success');
+                    } else {
+                        appState.shifts.unshift({
+                            id: 'sh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            date,
+                            startTime,
+                            endTime,
+                            revenue,
+                            hours,
+                            note
+                        });
+                        resetShiftForm(date);
+                        saveState();
+                        renderAll();
+                        showToast('Turno salvo com sucesso!', 'success');
+                    }
+                } catch (err) {
+                    console.error('Erro ao salvar turno:', err);
+                    showBanner('shiftErrorBanner', 'shiftErrorText', 'Erro inesperado ao salvar turno. Tente novamente.');
+                    showToast('Erro ao salvar turno.', 'error');
+                }
+            }
+
+            function startEditShift(id) {
+                const s = appState.shifts.find((item) => item.id === id);
+                if (!s) return;
+                editingShiftId = id;
+                hideBanner('shiftErrorBanner', 'shiftErrorText');
+                if (getEl('shiftDate')) getEl('shiftDate').value = s.date || todayISO();
+                if (getEl('shiftStartTime')) getEl('shiftStartTime').value = s.startTime || '09:00';
+                if (getEl('shiftEndTime')) getEl('shiftEndTime').value = s.endTime || '15:00';
+                if (getEl('shiftRevenue')) getEl('shiftRevenue').value = String(s.revenue).replace('.', ',');
+                if (getEl('shiftNote')) getEl('shiftNote').value = s.note || '';
+                if (getEl('shiftFormTitle')) getEl('shiftFormTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Editar Turno';
+                if (getEl('shiftSaveBtn')) getEl('shiftSaveBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Atualizar';
+                if (getEl('shiftCancelEditBtn')) getEl('shiftCancelEditBtn').classList.remove('hidden');
+                updateShiftPreview();
+                getEl('shiftFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function removeShift(id) {
+                if (editingShiftId === id) resetShiftForm();
+                appState.shifts = appState.shifts.filter((s) => s.id !== id);
+                saveState();
+                renderAll();
+                showToast('Turno excluído.', 'info');
+            }
+
+            function renderShiftsList() {
+                const list = getEl('shiftsList');
+                if (!list) return;
+                const sorted = [...appState.shifts].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                if (getEl('shiftsCountBadge')) {
+                    getEl('shiftsCountBadge').textContent = `${sorted.length} registro${sorted.length === 1 ? '' : 's'}`;
+                }
+
+                if (sorted.length === 0) {
+                    list.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Nenhum turno registrado ainda.</div>';
+                    return;
+                }
+
+                list.innerHTML = sorted.map((s) => {
+                    const ph = s.hours > 0 ? s.revenue / s.hours : 0;
+                    const durInfo = (s.startTime && s.endTime)
+                        ? `${escapeHtml(s.startTime)} – ${escapeHtml(s.endTime)} • ${calcDurationFromTimes(s.startTime, s.endTime).formatted}`
+                        : formatHoursHM(s.hours);
+                    return `
+                        <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-800/40 transition">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-extrabold text-emerald-400">${fmtBRL(s.revenue)}</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${formatDateBR(s.date)}</span>
+                                    <span class="text-[11px] font-bold text-amber-400">${fmtBRL(ph)}/h</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1 truncate">${durInfo}${s.note ? ' • ' + escapeHtml(s.note) : ''}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-action="edit-shift" data-id="${escapeHtml(s.id)}" title="Editar"
+                                    class="w-9 h-9 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition cursor-pointer flex items-center justify-center">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button type="button" data-action="delete-shift" data-id="${escapeHtml(s.id)}" title="Excluir"
+                                    class="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer flex items-center justify-center">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function updateFuelPreview() {
+                const liters = parseDecimalInput(getEl('fuelLiters')?.value || '');
+                const total = parseDecimalInput(getEl('fuelTotal')?.value || '');
+                const pricePerL = (Number.isFinite(liters) && liters > 0 && Number.isFinite(total) && total > 0)
+                    ? total / liters
+                    : 0;
+                const badge = getEl('fuelLivePreview');
+                if (badge) badge.textContent = `Preço/L: ${fmtBRL(pricePerL)}`;
+            }
+
+            function resetFuelForm(keepDate = null) {
+                editingFuelId = null;
+                hideBanner('fuelErrorBanner', 'fuelErrorText');
+                if (getEl('fuelDate')) getEl('fuelDate').value = keepDate || todayISO();
+                if (getEl('fuelOdometer')) getEl('fuelOdometer').value = '';
+                if (getEl('fuelLiters')) getEl('fuelLiters').value = '';
+                if (getEl('fuelTotal')) getEl('fuelTotal').value = '';
+                if (getEl('fuelStation')) getEl('fuelStation').value = '';
+                if (getEl('fuelFormTitle')) getEl('fuelFormTitle').innerHTML = '<i class="fa-solid fa-gas-pump"></i> Novo Abastecimento';
+                if (getEl('fuelSaveBtn')) getEl('fuelSaveBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Salvar Abastecimento';
+                if (getEl('fuelCancelEditBtn')) getEl('fuelCancelEditBtn').classList.add('hidden');
+                updateFuelPreview();
+            }
+
+            function saveFuel() {
+                try {
+                    hideBanner('fuelErrorBanner', 'fuelErrorText');
+
+                    const date = getEl('fuelDate')?.value?.trim() || todayISO();
+                    const odometer = parseDecimalInput(getEl('fuelOdometer')?.value || '');
+                    const liters = parseDecimalInput(getEl('fuelLiters')?.value || '');
+                    const total = parseDecimalInput(getEl('fuelTotal')?.value || '');
+                    const station = getEl('fuelStation')?.value?.trim() || '';
+
+                    if (!Number.isFinite(odometer) || odometer < 0) {
+                        showBanner('fuelErrorBanner', 'fuelErrorText', 'Informe um odômetro (KM) válido.');
+                        getEl('fuelOdometer')?.focus();
+                        return;
+                    }
+                    if (!Number.isFinite(liters) || liters <= 0) {
+                        showBanner('fuelErrorBanner', 'fuelErrorText', 'Informe a quantidade de litros maior que 0 (ex: 3,65).');
+                        getEl('fuelLiters')?.focus();
+                        return;
+                    }
+                    if (!Number.isFinite(total) || total <= 0) {
+                        showBanner('fuelErrorBanner', 'fuelErrorText', 'Informe o valor total pago maior que R$ 0,00 (ex: 20,00).');
+                        getEl('fuelTotal')?.focus();
+                        return;
+                    }
+
+                    if (editingFuelId) {
+                        const idx = appState.fuels.findIndex((f) => f.id === editingFuelId);
+                        if (idx !== -1) {
+                            appState.fuels[idx] = { ...appState.fuels[idx], date, odometer, liters, total, station };
+                        }
+                        resetFuelForm(date);
+                        saveState();
+                        renderAll();
+                        showToast('Abastecimento atualizado!', 'success');
+                    } else {
+                        appState.fuels.unshift({
+                            id: 'fu_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            date,
+                            odometer,
+                            liters,
+                            total,
+                            station
+                        });
+                        resetFuelForm(date);
+                        saveState();
+                        renderAll();
+                        showToast('Abastecimento salvo com sucesso!', 'success');
+                    }
+                } catch (err) {
+                    console.error('Erro ao salvar abastecimento:', err);
+                    showBanner('fuelErrorBanner', 'fuelErrorText', 'Erro inesperado ao salvar abastecimento.');
+                    showToast('Erro ao salvar abastecimento.', 'error');
+                }
+            }
+
+            function startEditFuel(id) {
+                const f = appState.fuels.find((item) => item.id === id);
+                if (!f) return;
+                editingFuelId = id;
+                hideBanner('fuelErrorBanner', 'fuelErrorText');
+                if (getEl('fuelDate')) getEl('fuelDate').value = f.date || todayISO();
+                if (getEl('fuelOdometer')) getEl('fuelOdometer').value = String(f.odometer).replace('.', ',');
+                if (getEl('fuelLiters')) getEl('fuelLiters').value = String(f.liters).replace('.', ',');
+                if (getEl('fuelTotal')) getEl('fuelTotal').value = String(f.total).replace('.', ',');
+                if (getEl('fuelStation')) getEl('fuelStation').value = f.station || '';
+                if (getEl('fuelFormTitle')) getEl('fuelFormTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Editar Abastecimento';
+                if (getEl('fuelSaveBtn')) getEl('fuelSaveBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Atualizar';
+                if (getEl('fuelCancelEditBtn')) getEl('fuelCancelEditBtn').classList.remove('hidden');
+                updateFuelPreview();
+                getEl('fuelFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function removeFuel(id) {
+                if (editingFuelId === id) resetFuelForm();
+                appState.fuels = appState.fuels.filter((f) => f.id !== id);
+                saveState();
+                renderAll();
+                showToast('Abastecimento excluído.', 'info');
+            }
+
+            function renderFuelList() {
+                const list = getEl('fuelList');
+                if (!list) return;
+                const fStats = computeFuelStats();
+                const sorted = [...appState.fuels].sort((a, b) => Number(b.odometer) - Number(a.odometer));
+                if (getEl('fuelCountBadge')) {
+                    getEl('fuelCountBadge').textContent = `${sorted.length} registro${sorted.length === 1 ? '' : 's'}`;
+                }
+
+                if (sorted.length === 0) {
+                    list.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Nenhum abastecimento registrado ainda.</div>';
+                    return;
+                }
+
+                list.innerHTML = sorted.map((f) => {
+                    const st = fStats.perId[f.id];
+                    const priceL = f.liters > 0 ? f.total / f.liters : 0;
+                    return `
+                        <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-800/40 transition">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-extrabold text-orange-400">${fmtBRL(f.total)}</span>
+                                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300">${formatDateBR(f.date)}</span>
+                                    ${st ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${fmtNum(st.kmL, 1)} km/L</span>` : ''}
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1 truncate">
+                                    ${fmtNum(f.liters, 2)} L (${fmtBRL(priceL)}/L) • KM: ${Number(f.odometer).toLocaleString('pt-BR')}
+                                    ${f.station ? ` • ${escapeHtml(f.station)}` : ''}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-action="edit-fuel" data-id="${escapeHtml(f.id)}" title="Editar"
+                                    class="w-9 h-9 rounded-lg text-slate-400 hover:text-orange-400 hover:bg-orange-500/10 transition cursor-pointer flex items-center justify-center">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button type="button" data-action="delete-fuel" data-id="${escapeHtml(f.id)}" title="Excluir"
+                                    class="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer flex items-center justify-center">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function resetExpenseForm(keepDate = null) {
+                editingExpenseId = null;
+                hideBanner('expenseErrorBanner', 'expenseErrorText');
+                if (getEl('expDate')) getEl('expDate').value = keepDate || todayISO();
+                if (getEl('expCategory')) getEl('expCategory').value = 'moto';
+                if (getEl('expDesc')) getEl('expDesc').value = '';
+                if (getEl('expAmount')) getEl('expAmount').value = '';
+                if (getEl('expenseFormTitle')) getEl('expenseFormTitle').innerHTML = '<i class="fa-solid fa-plus-circle"></i> Novo Gasto';
+                if (getEl('expSaveBtn')) getEl('expSaveBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Salvar Gasto';
+                if (getEl('expCancelEditBtn')) getEl('expCancelEditBtn').classList.add('hidden');
+            }
+
+            function saveExpense() {
+                try {
+                    hideBanner('expenseErrorBanner', 'expenseErrorText');
+
+                    const date = getEl('expDate')?.value?.trim() || todayISO();
+                    const category = getEl('expCategory')?.value || 'moto';
+                    const desc = getEl('expDesc')?.value?.trim() || '';
+                    const amount = parseDecimalInput(getEl('expAmount')?.value || '');
+
+                    if (!desc) {
+                        showBanner('expenseErrorBanner', 'expenseErrorText', 'Informe uma descrição para o gasto (ex: Troca de óleo, almoço...).');
+                        getEl('expDesc')?.focus();
+                        return;
+                    }
+                    if (!Number.isFinite(amount) || amount <= 0) {
+                        showBanner('expenseErrorBanner', 'expenseErrorText', 'Informe um valor válido maior que R$ 0,00 (ex: 45,00).');
+                        getEl('expAmount')?.focus();
+                        return;
+                    }
+
+                    if (editingExpenseId) {
+                        const idx = appState.expenses.findIndex((e) => e.id === editingExpenseId);
+                        if (idx !== -1) {
+                            appState.expenses[idx] = { ...appState.expenses[idx], date, category, desc, amount };
+                        }
+                        resetExpenseForm(date);
+                        saveState();
+                        renderAll();
+                        showToast('Gasto atualizado com sucesso!', 'success');
+                    } else {
+                        appState.expenses.unshift({
+                            id: 'ex_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                            date,
+                            category,
+                            desc,
+                            amount
+                        });
+                        resetExpenseForm(date);
+                        saveState();
+                        renderAll();
+                        showToast('Gasto salvo com sucesso!', 'success');
+                    }
+                } catch (err) {
+                    console.error('Erro ao salvar gasto:', err);
+                    showBanner('expenseErrorBanner', 'expenseErrorText', 'Erro inesperado ao salvar gasto.');
+                    showToast('Erro ao salvar gasto.', 'error');
+                }
+            }
+
+            function startEditExpense(id) {
+                const e = appState.expenses.find((item) => item.id === id);
+                if (!e) return;
+                editingExpenseId = id;
+                hideBanner('expenseErrorBanner', 'expenseErrorText');
+                if (getEl('expDate')) getEl('expDate').value = e.date || todayISO();
+                if (getEl('expCategory')) getEl('expCategory').value = e.category || 'moto';
+                if (getEl('expDesc')) getEl('expDesc').value = e.desc || '';
+                if (getEl('expAmount')) getEl('expAmount').value = String(e.amount).replace('.', ',');
+                if (getEl('expenseFormTitle')) getEl('expenseFormTitle').innerHTML = '<i class="fa-solid fa-pen"></i> Editar Gasto';
+                if (getEl('expSaveBtn')) getEl('expSaveBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> Atualizar';
+                if (getEl('expCancelEditBtn')) getEl('expCancelEditBtn').classList.remove('hidden');
+                getEl('expenseFormCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function removeExpense(id) {
+                if (editingExpenseId === id) resetExpenseForm();
+                appState.expenses = appState.expenses.filter((e) => e.id !== id);
+                saveState();
+                renderAll();
+                showToast('Gasto excluído.', 'info');
+            }
+
+            function renderExpensesList() {
+                const totMoto = appState.expenses.filter((e) => e.category === 'moto').reduce((a, b) => a + Number(b.amount || 0), 0);
+                const totBills = appState.expenses.filter((e) => e.category === 'contas').reduce((a, b) => a + Number(b.amount || 0), 0);
+                const totFood = appState.expenses.filter((e) => e.category === 'alimentacao').reduce((a, b) => a + Number(b.amount || 0), 0);
+                const totOther = appState.expenses.filter((e) => e.category === 'outros').reduce((a, b) => a + Number(b.amount || 0), 0);
+
+                if (getEl('totExpMoto')) getEl('totExpMoto').textContent = fmtBRL(totMoto);
+                if (getEl('totExpBills')) getEl('totExpBills').textContent = fmtBRL(totBills);
+                if (getEl('totExpFood')) getEl('totExpFood').textContent = fmtBRL(totFood);
+                if (getEl('totExpOther')) getEl('totExpOther').textContent = fmtBRL(totOther);
+
+                const filtered = appState.expenses
+                    .filter((e) => activeExpenseFilter === 'all' || e.category === activeExpenseFilter)
+                    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+                if (getEl('expensesCountBadge')) {
+                    getEl('expensesCountBadge').textContent = `${filtered.length} registro${filtered.length === 1 ? '' : 's'}`;
+                }
+
+                const list = getEl('expensesList');
+                if (!list) return;
+
+                if (filtered.length === 0) {
+                    list.innerHTML = '<div class="p-8 text-center text-xs text-slate-500">Nenhum gasto nesta categoria.</div>';
+                    return;
+                }
+
+                const catMeta = {
+                    moto: { label: 'Manut. Moto', cls: 'bg-amber-500/15 text-amber-400' },
+                    contas: { label: 'Contas a Pagar', cls: 'bg-rose-500/15 text-rose-400' },
+                    alimentacao: { label: 'Alimentação', cls: 'bg-sky-500/15 text-sky-400' },
+                    outros: { label: 'Outros', cls: 'bg-violet-500/15 text-violet-400' }
+                };
+
+                list.innerHTML = filtered.map((e) => {
+                    const m = catMeta[e.category] || catMeta.outros;
+                    return `
+                        <div class="p-4 flex items-center justify-between gap-3 hover:bg-slate-800/40 transition">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-sm font-bold text-white truncate">${escapeHtml(e.desc)}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${m.cls}">${m.label}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-1">${fmtBRL(e.amount)} • ${formatDateBR(e.date)}</p>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" data-action="edit-expense" data-id="${escapeHtml(e.id)}" title="Editar"
+                                    class="w-9 h-9 rounded-lg text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition cursor-pointer flex items-center justify-center">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button type="button" data-action="delete-expense" data-id="${escapeHtml(e.id)}" title="Excluir"
+                                    class="w-9 h-9 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer flex items-center justify-center">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function saveSettings() {
+                const name = getEl('settingBikeName')?.value?.trim() || 'Minha Moto';
+                const parsedGoal = parseDecimalInput(getEl('settingDailyGoal')?.value || '');
+                appState.settings.bikeName = name;
+                appState.settings.dailyGoal = Number.isFinite(parsedGoal) && parsedGoal >= 0 ? parsedGoal : 200;
+                saveState();
+                renderAll();
+                showToast('Configurações salvas!', 'success');
+            }
+
+            function exportBackup() {
+                try {
+                    const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `motocash-backup-${todayISO()}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(url);
+                    showToast('Backup JSON exportado!', 'success');
+                } catch (_) {
+                    showToast('Erro ao exportar backup.', 'error');
+                }
+            }
+
+            function importBackup(ev) {
+                const file = ev?.target?.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (!parsed || typeof parsed !== 'object') throw new Error('inválido');
+                        appState = {
+                            settings: { bikeName: 'Minha Moto', dailyGoal: 200, ...(parsed.settings || {}) },
+                            shifts: Array.isArray(parsed.shifts) ? parsed.shifts : [],
+                            fuels: Array.isArray(parsed.fuels) ? parsed.fuels : [],
+                            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                        };
+                        saveState();
+                        renderAll();
+                        showToast('Backup importado com sucesso!', 'success');
+                    } catch (_) {
+                        showToast('Arquivo JSON inválido.', 'error');
+                    }
+                };
+                reader.readAsText(file, 'UTF-8');
+                ev.target.value = '';
+            }
+
+            function safeRun(label, fn) {
+                try {
+                    fn();
+                } catch (err) {
+                    console.error(`Erro isolado em ${label}:`, err);
+                }
+            }
+
+            function renderAll() {
+                safeRun('settings', () => {
+                    const bikeName = appState.settings.bikeName || 'Honda CG 160 Start';
+                    const dailyGoal = appState.settings.dailyGoal ?? 200;
+                    if (getEl('sidebarBikeName')) getEl('sidebarBikeName').textContent = bikeName;
+                    if (getEl('mobileBikeName')) getEl('mobileBikeName').textContent = bikeName;
+                    if (getEl('settingBikeName') && document.activeElement !== getEl('settingBikeName')) {
+                        getEl('settingBikeName').value = bikeName;
+                    }
+                    if (getEl('settingDailyGoal') && document.activeElement !== getEl('settingDailyGoal')) {
+                        getEl('settingDailyGoal').value = String(dailyGoal).replace('.', ',');
+                    }
+                });
+                safeRun('dashboard', renderDashboard);
+                safeRun('shifts', renderShiftsList);
+                safeRun('fuel', renderFuelList);
+                safeRun('expenses', renderExpensesList);
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                resetShiftForm(todayISO());
+                resetFuelForm(todayISO());
+                resetExpenseForm(todayISO());
+
+                document.querySelectorAll('[data-nav]').forEach((btn) => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.nav));
+                });
+                getEl('btnQuickNewShift')?.addEventListener('click', () => switchTab('shifts'));
+
+                document.querySelectorAll('.period-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => setPeriod(btn.dataset.period));
+                });
+                document.querySelectorAll('.exp-filter-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => setExpenseFilter(btn.dataset.expfilter));
+                });
+
+                getEl('shiftStartTime')?.addEventListener('input', () => { updateShiftPreview(); hideBanner('shiftErrorBanner', 'shiftErrorText'); });
+                getEl('shiftEndTime')?.addEventListener('input', () => { updateShiftPreview(); hideBanner('shiftErrorBanner', 'shiftErrorText'); });
+                getEl('shiftRevenue')?.addEventListener('input', () => { updateShiftPreview(); hideBanner('shiftErrorBanner', 'shiftErrorText'); });
+                getEl('shiftSaveBtn')?.addEventListener('click', saveShift);
+                getEl('shiftCancelEditBtn')?.addEventListener('click', () => resetShiftForm(todayISO()));
+
+                getEl('fuelLiters')?.addEventListener('input', () => { updateFuelPreview(); hideBanner('fuelErrorBanner', 'fuelErrorText'); });
+                getEl('fuelTotal')?.addEventListener('input', () => { updateFuelPreview(); hideBanner('fuelErrorBanner', 'fuelErrorText'); });
+                getEl('fuelOdometer')?.addEventListener('input', () => hideBanner('fuelErrorBanner', 'fuelErrorText'));
+                getEl('fuelSaveBtn')?.addEventListener('click', saveFuel);
+                getEl('fuelCancelEditBtn')?.addEventListener('click', () => resetFuelForm(todayISO()));
+
+                getEl('expDesc')?.addEventListener('input', () => hideBanner('expenseErrorBanner', 'expenseErrorText'));
+                getEl('expAmount')?.addEventListener('input', () => hideBanner('expenseErrorBanner', 'expenseErrorText'));
+                getEl('expSaveBtn')?.addEventListener('click', saveExpense);
+                getEl('expCancelEditBtn')?.addEventListener('click', () => resetExpenseForm(todayISO()));
+
+                getEl('shiftsList')?.addEventListener('click', (ev) => {
+                    const btn = ev.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const { action, id } = btn.dataset;
+                    if (action === 'edit-shift') startEditShift(id);
+                    if (action === 'delete-shift') removeShift(id);
+                });
+
+                getEl('fuelList')?.addEventListener('click', (ev) => {
+                    const btn = ev.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const { action, id } = btn.dataset;
+                    if (action === 'edit-fuel') startEditFuel(id);
+                    if (action === 'delete-fuel') removeFuel(id);
+                });
+
+                getEl('expensesList')?.addEventListener('click', (ev) => {
+                    const btn = ev.target.closest('button[data-action]');
+                    if (!btn) return;
+                    const { action, id } = btn.dataset;
+                    if (action === 'edit-expense') startEditExpense(id);
+                    if (action === 'delete-expense') removeExpense(id);
+                });
+
+                getEl('btnSaveSettings')?.addEventListener('click', saveSettings);
+                getEl('btnExportBackup')?.addEventListener('click', exportBackup);
+                getEl('inputImportBackup')?.addEventListener('change', importBackup);
+                getEl('btnLoadSample')?.addEventListener('click', () => loadSampleData(true));
+                getEl('btnOpenClearConfirm')?.addEventListener('click', () => getEl('clearConfirmBox')?.classList.remove('hidden'));
+                getEl('btnCancelClear')?.addEventListener('click', () => getEl('clearConfirmBox')?.classList.add('hidden'));
+                getEl('btnConfirmClear')?.addEventListener('click', () => {
+                    appState.shifts = [];
+                    appState.fuels = [];
+                    appState.expenses = [];
+                    resetShiftForm();
+                    resetFuelForm();
+                    resetExpenseForm();
+                    saveState();
+                    getEl('clearConfirmBox')?.classList.add('hidden');
+                    renderAll();
+                    showToast('Todos os dados foram apagados.', 'info');
+                });
+
+                loadState();
+                setPeriod('month');
+                setExpenseFilter('all');
+                switchTab('dashboard');
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
