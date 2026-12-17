@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MotoCash Control | Gestão para Motoboy</title>
+    <title>MotoControl | Gestão para Motoboy</title>
     <meta name="theme-color" content="#020617">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -60,7 +60,7 @@
                     <i class="fa-solid fa-motorcycle text-white text-lg"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-extrabold text-base tracking-tight text-white">Moto<span class="text-emerald-400">Cash</span></h1>
+                    <h1 class="font-extrabold text-base tracking-tight text-white">Moto<span class="text-emerald-400">Control</span></h1>
                     <p id="sidebarBikeName" class="text-[11px] text-slate-400 truncate">Honda CG 160 Start</p>
                 </div>
             </div>
@@ -117,7 +117,7 @@
                         <i class="fa-solid fa-motorcycle text-white text-sm"></i>
                     </div>
                     <div class="min-w-0">
-                        <span class="font-extrabold text-sm tracking-tight text-white block leading-tight">Moto<span class="text-emerald-400">Cash</span></span>
+                        <span class="font-extrabold text-sm tracking-tight text-white block leading-tight">Moto<span class="text-emerald-400">Control</span></span>
                         <span id="mobileBikeName" class="block text-[10px] text-slate-400 truncate leading-none">Honda CG 160 Start</span>
                     </div>
                 </div>
@@ -130,7 +130,9 @@
 
             <main class="flex-1 w-full max-w-5xl mx-auto p-4 sm:p-6">
 
-                <!-- ABA 1: RESUMO (DASHBOARD) -->
+                <!-- ===========================================================
+                     ABA 1: RESUMO (DASHBOARD)
+                     =========================================================== -->
                 <section id="tab-dashboard" class="tab-panel space-y-5 fade-in">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div>
@@ -138,6 +140,7 @@
                             <p class="text-xs sm:text-sm text-slate-400">Ganhos hoje, semana e mês, consumo da moto e despesas reais.</p>
                         </div>
 
+                        <!-- Filtros de Período -->
                         <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800 self-start sm:self-auto overflow-x-auto max-w-full">
                             <button type="button" data-period="today" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">Hoje</button>
                             <button type="button" data-period="week" class="period-btn px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">Semana</button>
@@ -146,6 +149,7 @@
                         </div>
                     </div>
 
+                    <!-- Faixa rápida: Hoje / Semana / Mês -->
                     <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 sm:p-4">
                             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Hoje</span>
@@ -161,6 +165,7 @@
                         </div>
                     </div>
 
+                    <!-- KPIs Principais do Período Selecionado -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                             <div class="flex items-center justify-between mb-2">
@@ -207,6 +212,7 @@
                         </div>
                     </div>
 
+                    <!-- Card Consumo Real da Moto -->
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="flex items-center gap-3.5">
                             <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/25 text-orange-400 flex items-center justify-center text-xl shrink-0">
@@ -229,6 +235,7 @@
                         </div>
                     </div>
 
+                    <!-- Gráfico 7 Dias & Distribuição -->
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
                         <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
                             <div class="flex items-center justify-between mb-3">
@@ -259,7 +266,9 @@
                     </div>
                 </section>
 
-                <!-- ABA 2: TURNOS -->
+                <!-- ===========================================================
+                     ABA 2: TURNOS (CORRIDAS / DIÁRIAS)
+                     =========================================================== -->
                 <section id="tab-shifts" class="tab-panel hidden space-y-5 fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Corridas &amp; Turnos</h2>
@@ -276,6 +285,7 @@
                             </span>
                         </div>
 
+                        <!-- Banner de Erro Inline -->
                         <div id="shiftErrorBanner" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-semibold text-rose-200 flex items-center gap-2" role="alert">
                             <i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i>
                             <span id="shiftErrorText"></span>
@@ -327,7 +337,9 @@
                     </div>
                 </section>
 
-                <!-- ABA 3: COMBUSTÍVEL -->
+                <!-- ===========================================================
+                     ABA 3: COMBUSTÍVEL (CONSUMO KM/L)
+                     =========================================================== -->
                 <section id="tab-fuel" class="tab-panel hidden space-y-5 fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Combustível &amp; Consumo</h2>
@@ -344,6 +356,7 @@
                             </span>
                         </div>
 
+                        <!-- Banner de Erro Inline -->
                         <div id="fuelErrorBanner" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-semibold text-rose-200 flex items-center gap-2" role="alert">
                             <i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i>
                             <span id="fuelErrorText"></span>
@@ -395,13 +408,16 @@
                     </div>
                 </section>
 
-                <!-- ABA 4: GASTOS -->
+                <!-- ===========================================================
+                     ABA 4: GASTOS (MOTO, CONTAS, ALIMENTAÇÃO, OUTROS)
+                     =========================================================== -->
                 <section id="tab-expenses" class="tab-panel hidden space-y-5 fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Gastos &amp; Contas</h2>
                         <p class="text-xs sm:text-sm text-slate-400">Organize despesas da moto, contas a pagar, alimentação e outros.</p>
                     </div>
 
+                    <!-- Resumo por Categoria -->
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                         <div class="bg-slate-900 border border-amber-500/25 rounded-2xl p-3">
                             <span class="text-[10px] font-bold uppercase text-amber-400 block">Manut. Moto</span>
@@ -426,6 +442,7 @@
                             <i class="fa-solid fa-plus-circle"></i> Novo Gasto
                         </h3>
 
+                        <!-- Banner de Erro Inline -->
                         <div id="expenseErrorBanner" class="hidden p-3 rounded-xl bg-rose-950/70 border border-rose-500/40 text-xs font-semibold text-rose-200 flex items-center gap-2" role="alert">
                             <i class="fa-solid fa-triangle-exclamation text-rose-400 shrink-0"></i>
                             <span id="expenseErrorText"></span>
@@ -471,6 +488,7 @@
                         </div>
                     </div>
 
+                    <!-- Filtros da Lista de Gastos -->
                     <div class="flex items-center gap-2 overflow-x-auto pb-1">
                         <button type="button" data-expfilter="all" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Todos</button>
                         <button type="button" data-expfilter="moto" class="exp-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap">Manut. Moto</button>
@@ -488,7 +506,9 @@
                     </div>
                 </section>
 
-                <!-- ABA 5: DADOS & AJUSTES -->
+                <!-- ===========================================================
+                     ABA 5: DADOS & AJUSTES
+                     =========================================================== -->
                 <section id="tab-data" class="tab-panel hidden space-y-5 fade-in">
                     <div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Dados &amp; Backup</h2>
@@ -537,6 +557,7 @@
                             </button>
                         </div>
 
+                        <!-- Confirmação Inline (sem alert/confirm) -->
                         <div id="clearConfirmBox" class="hidden mt-3 p-3.5 rounded-xl bg-rose-950/60 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2">
                             <span class="text-xs font-semibold text-rose-200">Tem certeza que deseja apagar todos os turnos, abastecimentos e gastos?</span>
                             <div class="flex items-center gap-2">
@@ -583,12 +604,16 @@
         </div>
     </nav>
 
+    <!-- Toast Notifications -->
     <div id="toastHost" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
         (function () {
             'use strict';
 
+            /* =================================================================
+               CONFIGURAÇÕES, ESTADO GLOBAL E FALLBACK EM MEMÓRIA
+               ================================================================= */
             const STORAGE_KEY = 'motocash_control_v2';
             let memoryStore = null;
             let activeTab = 'dashboard';
@@ -610,6 +635,9 @@
                 expenses: []
             };
 
+            /* =================================================================
+               UTILITÁRIOS SEGUROS
+               ================================================================= */
             const getEl = (id) => document.getElementById(id) || null;
 
             const fmtBRL = (val) => `R$ ${Number(val || 0).toLocaleString('pt-BR', {
@@ -630,6 +658,7 @@
                     .replace(/"/g, '&quot;');
             }
 
+            // Aceita vírgula ou ponto (ex: "120,50", "120.50", "1.250,90")
             function parseDecimalInput(raw) {
                 if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
                 let cleaned = String(raw || '')
@@ -755,6 +784,9 @@
                 if (b) b.classList.add('hidden');
             }
 
+            /* =================================================================
+               PERSISTÊNCIA RESILIENTE (localStorage + memoryStore)
+               ================================================================= */
             function saveState() {
                 const serialized = JSON.stringify(appState);
                 memoryStore = serialized;
@@ -830,6 +862,9 @@
                 if (notify) showToast('Dados de exemplo carregados!', 'info');
             }
 
+            /* =================================================================
+               NAVEGAÇÃO E FILTROS
+               ================================================================= */
             function switchTab(tab) {
                 activeTab = tab;
                 document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
@@ -887,6 +922,9 @@
                 return true;
             }
 
+            /* =================================================================
+               CÁLCULO DE CONSUMO DA MOTO (KM/L)
+               ================================================================= */
             function computeFuelStats() {
                 const sorted = [...appState.fuels].sort((a, b) => Number(a.odometer) - Number(b.odometer));
                 let totalDist = 0;
@@ -918,6 +956,9 @@
                 };
             }
 
+            /* =================================================================
+               RENDERIZAÇÃO DO DASHBOARD
+               ================================================================= */
             function renderDashboard() {
                 const revToday = appState.shifts.filter((s) => isDateInPeriod(s.date, 'today')).reduce((a, s) => a + Number(s.revenue || 0), 0);
                 const revWeek = appState.shifts.filter((s) => isDateInPeriod(s.date, 'week')).reduce((a, s) => a + Number(s.revenue || 0), 0);
@@ -964,12 +1005,14 @@
                 if (getEl('kpiCostPerKm')) getEl('kpiCostPerKm').textContent = fStats.costPerKm > 0 ? `${fmtBRL(fStats.costPerKm)} /km` : '-- /km';
                 if (getEl('kpiBikeSubtitle')) getEl('kpiBikeSubtitle').textContent = appState.settings.bikeName || 'Minha Moto';
 
+                // Meta diária sidebar
                 const goal = Math.max(1, Number(appState.settings.dailyGoal) || 200);
                 const goalPct = Math.min(100, Math.round((revToday / goal) * 100));
                 if (getEl('sidebarGoalLabel')) getEl('sidebarGoalLabel').textContent = fmtBRL(goal);
                 if (getEl('sidebarGoalBar')) getEl('sidebarGoalBar').style.width = `${goalPct}%`;
                 if (getEl('sidebarGoalSub')) getEl('sidebarGoalSub').textContent = `Hoje: ${fmtBRL(revToday)} (${goalPct}%)`;
 
+                // Distribuição de gastos
                 const pct = (v) => totalExpenses > 0 ? (v / totalExpenses) * 100 : 0;
                 if (getEl('barFuel')) getEl('barFuel').style.width = `${pct(fuelSpent)}%`;
                 if (getEl('barMoto')) getEl('barMoto').style.width = `${pct(motoSpent)}%`;
@@ -1051,6 +1094,9 @@
                 }
             }
 
+            /* =================================================================
+               TURNOS: PREVIEW, SALVAR, EDITAR, EXCLUIR
+               ================================================================= */
             function updateShiftPreview() {
                 const start = getEl('shiftStartTime')?.value || '';
                 const end = getEl('shiftEndTime')?.value || '';
@@ -1205,6 +1251,9 @@
                 }).join('');
             }
 
+            /* =================================================================
+               COMBUSTÍVEL: PREVIEW, SALVAR, EDITAR, EXCLUIR
+               ================================================================= */
             function updateFuelPreview() {
                 const liters = parseDecimalInput(getEl('fuelLiters')?.value || '');
                 const total = parseDecimalInput(getEl('fuelTotal')?.value || '');
@@ -1355,6 +1404,9 @@
                 }).join('');
             }
 
+            /* =================================================================
+               GASTOS: SALVAR, EDITAR, EXCLUIR
+               ================================================================= */
             function resetExpenseForm(keepDate = null) {
                 editingExpenseId = null;
                 hideBanner('expenseErrorBanner', 'expenseErrorText');
@@ -1499,6 +1551,9 @@
                 }).join('');
             }
 
+            /* =================================================================
+               DADOS, CONFIGURAÇÕES E BACKUP
+               ================================================================= */
             function saveSettings() {
                 const name = getEl('settingBikeName')?.value?.trim() || 'Minha Moto';
                 const parsedGoal = parseDecimalInput(getEl('settingDailyGoal')?.value || '');
@@ -1551,6 +1606,9 @@
                 ev.target.value = '';
             }
 
+            /* =================================================================
+               RENDERIZAÇÃO ISOLADA (UM ERRO NÃO QUEBRA O RESTO)
+               ================================================================= */
             function safeRun(label, fn) {
                 try {
                     fn();
@@ -1578,16 +1636,22 @@
                 safeRun('expenses', renderExpensesList);
             }
 
+            /* =================================================================
+               REGISTRO DE LISTENERS NO DOMContentLoaded
+               ================================================================= */
             document.addEventListener('DOMContentLoaded', () => {
+                // Datas e horários iniciais
                 resetShiftForm(todayISO());
                 resetFuelForm(todayISO());
                 resetExpenseForm(todayISO());
 
+                // Navegação (Sidebar + Mobile)
                 document.querySelectorAll('[data-nav]').forEach((btn) => {
                     btn.addEventListener('click', () => switchTab(btn.dataset.nav));
                 });
                 getEl('btnQuickNewShift')?.addEventListener('click', () => switchTab('shifts'));
 
+                // Filtros do Dashboard e de Gastos
                 document.querySelectorAll('.period-btn').forEach((btn) => {
                     btn.addEventListener('click', () => setPeriod(btn.dataset.period));
                 });
@@ -1595,23 +1659,27 @@
                     btn.addEventListener('click', () => setExpenseFilter(btn.dataset.expfilter));
                 });
 
+                // Listeners de Turnos
                 getEl('shiftStartTime')?.addEventListener('input', () => { updateShiftPreview(); hideBanner('shiftErrorBanner', 'shiftErrorText'); });
                 getEl('shiftEndTime')?.addEventListener('input', () => { updateShiftPreview(); hideBanner('shiftErrorBanner', 'shiftErrorText'); });
                 getEl('shiftRevenue')?.addEventListener('input', () => { updateShiftPreview(); hideBanner('shiftErrorBanner', 'shiftErrorText'); });
                 getEl('shiftSaveBtn')?.addEventListener('click', saveShift);
                 getEl('shiftCancelEditBtn')?.addEventListener('click', () => resetShiftForm(todayISO()));
 
+                // Listeners de Combustível
                 getEl('fuelLiters')?.addEventListener('input', () => { updateFuelPreview(); hideBanner('fuelErrorBanner', 'fuelErrorText'); });
                 getEl('fuelTotal')?.addEventListener('input', () => { updateFuelPreview(); hideBanner('fuelErrorBanner', 'fuelErrorText'); });
                 getEl('fuelOdometer')?.addEventListener('input', () => hideBanner('fuelErrorBanner', 'fuelErrorText'));
                 getEl('fuelSaveBtn')?.addEventListener('click', saveFuel);
                 getEl('fuelCancelEditBtn')?.addEventListener('click', () => resetFuelForm(todayISO()));
 
+                // Listeners de Gastos
                 getEl('expDesc')?.addEventListener('input', () => hideBanner('expenseErrorBanner', 'expenseErrorText'));
                 getEl('expAmount')?.addEventListener('input', () => hideBanner('expenseErrorBanner', 'expenseErrorText'));
                 getEl('expSaveBtn')?.addEventListener('click', saveExpense);
                 getEl('expCancelEditBtn')?.addEventListener('click', () => resetExpenseForm(todayISO()));
 
+                // Delegação de eventos para Editar / Excluir nas listas
                 getEl('shiftsList')?.addEventListener('click', (ev) => {
                     const btn = ev.target.closest('button[data-action]');
                     if (!btn) return;
@@ -1636,6 +1704,7 @@
                     if (action === 'delete-expense') removeExpense(id);
                 });
 
+                // Dados & Backup
                 getEl('btnSaveSettings')?.addEventListener('click', saveSettings);
                 getEl('btnExportBackup')?.addEventListener('click', exportBackup);
                 getEl('inputImportBackup')?.addEventListener('change', importBackup);
@@ -1655,6 +1724,7 @@
                     showToast('Todos os dados foram apagados.', 'info');
                 });
 
+                // Inicializa estado e UI
                 loadState();
                 setPeriod('month');
                 setExpenseFilter('all');
